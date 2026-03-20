@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GiveCycle – AI-Powered Community Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1a12; --surface: #122018; --surface2: #1a2e21;
+      --border: #2a4035; --green: #4ade80; --green-dim: #22c55e;
+      --amber: #fbbf24; --red: #f87171; --blue: #60a5fa;
+      --text: #e8f5e8; --muted: #7aaa86; --radius: 14px;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+    h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+    .app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+    /* NAV */
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--green); letter-spacing: -0.03em; cursor:pointer; }
+    .logo-icon { width: 34px; height: 34px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--bg); }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 16px; border-radius: 50px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; transition: all .2s; }
+    .nav-btn:hover { color: var(--text); border-color: var(--border); }
+    .nav-btn.active { background: var(--surface2); color: var(--green); border-color: var(--border); }
+    .nav-cta { background: var(--green); color: var(--bg); border: none; padding: 9px 20px; border-radius: 50px; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem; transition: all .2s; }
+    .nav-cta:hover { background: var(--green-dim); transform: translateY(-1px); }
+
+    /* HERO */
+    .hero { padding: 80px 0 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .hero-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); color: var(--green); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500; margin-bottom: 24px; }
+    .dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; display:inline-block; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+    .hero h1 { font-size: 3.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 20px; }
+    .hero h1 span { color: var(--green); }
+    .hero p { color: var(--muted); line-height: 1.7; font-size: 1.05rem; margin-bottom: 36px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-primary { background: var(--green); color: var(--bg); border: none; padding: 14px 28px; border-radius: 50px; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; transition: all .2s; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(74,222,128,0.25); }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 14px 28px; border-radius: 50px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 1rem; transition: all .2s; }
+    .btn-secondary:hover { border-color: var(--green); color: var(--green); }
+    .hero-visual { position: relative; }
+    .match-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 12px; display: flex; gap: 14px; align-items: flex-start; transition: all .3s; animation: slideIn .5s ease both; }
+    @keyframes slideIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .match-card:hover { border-color: var(--green); transform: translateX(4px); }
+    .match-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .match-info { flex: 1; }
+    .match-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    .match-sub { font-size: 0.78rem; color: var(--muted); }
+    .match-badge { padding: 4px 10px; border-radius: 50px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+    .badge-have { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+    .badge-need { background: rgba(251,191,36,0.15); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
+    .badge-urgent { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+    .badge-org { background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+    .ai-label { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--green); font-weight: 500; margin-bottom: 16px; }
+    .ai-label::before { content: '✦'; font-size: 0.7rem; }
+
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 60px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; text-align: center; }
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--green); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    /* SECTIONS */
+    .section { margin-bottom: 70px; }
+    .section-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+    .section h2 { font-size: 2rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .section p.lead { color: var(--muted); line-height: 1.7; max-width: 560px; margin-bottom: 40px; }
+
+    /* FLOW */
+    .flow-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; position: relative; }
+    .flow-steps::before { content:''; position:absolute; top:36px; left:10%; right:10%; height:1px; background:linear-gradient(to right, var(--border) 0%, var(--green) 50%, var(--border) 100%); z-index:0; }
+    .flow-step { text-align: center; position: relative; z-index: 1; padding: 0 8px; }
+    .step-icon { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; transition: all .3s; }
+    .flow-step:hover .step-icon { border-color: var(--green); background: rgba(74,222,128,0.08); transform: scale(1.08); }
+    .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
+    .step-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+    /* REGISTER */
+    .register-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+    .form-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
+    .form-panel h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 24px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 7px; font-weight: 500; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 11px 14px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.92rem; outline: none; transition: border-color .2s; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green); }
+    .form-group select option { background: var(--surface2); }
+    .type-toggle { display: flex; gap: 10px; margin-bottom: 20px; }
+    .type-btn { flex: 1; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.9rem; transition: all .2s; text-align: center; user-select:none; }
+    .type-btn.active { border-color: var(--green); color: var(--green); background: rgba(74,222,128,0.08); }
+    .urgency-row { display: flex; gap: 8px; }
+    .urgency-opt { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); cursor: pointer; font-size: 0.8rem; text-align: center; transition: all .2s; user-select:none; }
+    .urgency-opt.u1.active { border-color: var(--green); color: var(--green); background: rgba(74,222,128,.1); }
+    .urgency-opt.u2.active { border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,.1); }
+    .urgency-opt.u3.active { border-color: var(--red); color: var(--red); background: rgba(248,113,113,.1); }
+    .submit-btn { width: 100%; padding: 13px; border-radius: 10px; background: var(--green); color: var(--bg); border: none; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; transition: all .2s; }
+    .submit-btn:hover { background: var(--green-dim); transform: translateY(-1px); }
+
+    /* MATCHES PANEL */
+    .matches-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+    .matches-panel h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .matches-panel .sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 24px; }
+    .match-row { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; transition: all .3s; }
+    .match-row:hover { border-color: var(--green); }
+    .match-row-left { display: flex; gap: 12px; align-items: center; }
+    .mini-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink:0; }
+    .match-name { font-weight: 600; font-size: 0.9rem; }
+    .match-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .match-score { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .score-pill { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--green); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 50px; }
+    .connect-btn { background: var(--green); color: var(--bg); border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem; transition: all .2s; white-space:nowrap; }
+    .connect-btn:hover { background: var(--green-dim); }
+    .ai-thinking { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: 0.82rem; padding: 12px 0; }
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(74,222,128,0.3); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink:0; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* INSTITUTIONS */
+    .inst-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .inst-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; transition: all .3s; }
+    .inst-card:hover { border-color: var(--green); transform: translateY(-3px); }
+    .inst-icon { font-size: 28px; margin-bottom: 12px; }
+    .inst-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+    .inst-type { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; }
+    .inst-meta { font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    .inst-meta span { display: flex; align-items: center; gap: 6px; }
+    .inst-btn { margin-top: 14px; width: 100%; padding: 8px; border-radius: 8px; background: transparent; border: 1px solid var(--border); color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; transition: all .2s; }
+    .inst-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* TRANSPORT */
+    .transport-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 36px; display: flex; gap: 40px; align-items: center; }
+    .transport-text { flex: 1; }
+    .transport-text h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; }
+    .transport-text p { color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .transport-features { display: flex; flex-direction: column; gap: 10px; }
+    .t-feat { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; }
+    .t-feat::before { content: '✓'; color: var(--green); font-weight: 700; }
+    .transport-visual { flex-shrink: 0; width: 200px; height: 180px; background: var(--surface2); border-radius: 14px; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .truck-emoji { font-size: 52px; }
+    .transport-status { font-size: 0.78rem; color: var(--green); background: rgba(74,222,128,0.1); padding: 5px 12px; border-radius: 50px; border: 1px solid rgba(74,222,128,0.25); }
+
+    /* INSPECTION */
+    .inspection-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .insp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .insp-num { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--green); opacity: 0.3; }
+    .insp-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; }
+    .insp-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 28px; right: 28px; background: var(--surface); border: 1px solid var(--green); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 12px; z-index: 9999; animation: toastIn .3s ease; max-width: 320px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    @keyframes toastIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .toast-icon { font-size: 20px; }
+    .toast-text { font-size: 0.88rem; color: var(--text); font-weight: 500; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 36px; width: 100%; max-width: 480px; position: relative; }
+    .modal h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 24px; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: var(--surface2); border: none; color: var(--muted); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { color: var(--text); }
+    .contact-info { background: var(--surface2); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .contact-row { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .contact-row:last-child { border-bottom: none; }
+    .contact-row span:first-child { color: var(--muted); width: 80px; flex-shrink: 0; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions .submit-btn { margin-top: 0; }
+    .submit-btn-alt { width: 100%; padding: 13px; border-radius: 10px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all .2s; }
+    .submit-btn-alt:hover { border-color: var(--green); color: var(--green); }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 40px 0; margin-top: 40px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
+    .footer-brand p { color: var(--muted); font-size: 0.85rem; margin-top: 10px; line-height: 1.6; max-width: 280px; }
+    footer h4 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; }
+    footer ul { list-style: none; }
+    footer ul li { font-size: 0.85rem; color: var(--muted); padding: 4px 0; cursor: pointer; }
+    footer ul li:hover { color: var(--green); }
+    .footer-bottom { padding: 20px 0; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .pt-40 { padding-top: 40px; }
+    .mt-32 { margin-top: 32px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .flow-steps { grid-template-columns: 1fr 1fr; }
+      .flow-steps::before { display: none; }
+      .register-grid { grid-template-columns: 1fr; }
+      .inst-grid { grid-template-columns: 1fr 1fr; }
+      .inspection-grid { grid-template-columns: 1fr; }
+      .transport-section { flex-direction: column; }
+      footer { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2.2rem; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .inst-grid { grid-template-columns: 1fr; }
+      .flow-steps { grid-template-columns: 1fr; }
+      .modal-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const SAMPLE_MATCHES = [
+      { id: 1, name: "Maria K.", item: "Winter Coat (L)", distance: "0.8 km", score: 98, type: "have", urgency: "low", avatar: "👩", bg: "#1a3a2a" },
+      { id: 2, name: "James R.", item: "Children's Books", distance: "1.2 km", score: 94, type: "need", urgency: "high", avatar: "👨", bg: "#1a2a3a" },
+      { id: 3, name: "City Shelter", item: "Blankets & Bedding", distance: "2.1 km", score: 91, type: "need", urgency: "urgent", avatar: "🏠", bg: "#2a1a1a", isOrg: true },
+      { id: 4, name: "Elena T.", item: "Baby Stroller", distance: "0.5 km", score: 87, type: "have", urgency: "medium", avatar: "👩‍🦱", bg: "#2a2a1a" },
+    ];
+
+    const INSTITUTIONS = [
+      { icon: "🏥", name: "Community Health Center", type: "Medical Aid", address: "12 Oak Street, East District", phone: "+1 555 0101", hours: "Mon–Fri 8am–6pm", accepts: "Medical supplies, wheelchairs" },
+      { icon: "🍽️", name: "City Food Bank", type: "Food Aid", address: "45 Central Ave", phone: "+1 555 0202", hours: "Daily 9am–5pm", accepts: "Non-perishable food, kitchenware" },
+      { icon: "👕", name: "Clothing for All", type: "Clothing & Shelter", address: "7 Hope Lane", phone: "+1 555 0303", hours: "Mon–Sat 10am–4pm", accepts: "All clothing, shoes, bags" },
+      { icon: "📚", name: "Learning Hub", type: "Education", address: "88 Scholar Rd", phone: "+1 555 0404", hours: "Mon–Fri 9am–7pm", accepts: "Books, stationery, electronics" },
+      { icon: "🐾", name: "Animal Shelter", type: "Animal Welfare", address: "21 Paws Blvd", phone: "+1 555 0505", hours: "Daily 8am–8pm", accepts: "Pet food, accessories, cages" },
+      { icon: "🏡", name: "Refugee Welcome Home", type: "Refugee Aid", address: "3 New Beginning St", phone: "+1 555 0606", hours: "24/7", accepts: "Furniture, appliances, clothing" },
+    ];
+
+    const CATEGORIES = ["Clothing", "Furniture", "Electronics", "Books & Toys", "Baby Items", "Medical Equipment", "Food", "Tools", "Sports", "Other"];
+
+    function App() {
+      const [page, setPage] = useState("home");
+      const [regType, setRegType] = useState("individual");
+      const [listingType, setListingType] = useState("have");
+      const [urgency, setUrgency] = useState("medium");
+      const [aiSearching, setAiSearching] = useState(false);
+      const [matches, setMatches] = useState([]);
+      const [toast, setToast] = useState(null);
+      const [modal, setModal] = useState(null);
+      const [form, setForm] = useState({ name: "", email: "", city: "", item: "", category: "", description: "" });
+
+      const showToast = (icon, text) => {
+        setToast({ icon, text });
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      const handleSubmit = () => {
+        setAiSearching(true);
+        setMatches([]);
+        setTimeout(() => {
+          setAiSearching(false);
+          const sorted = [...SAMPLE_MATCHES].sort((a, b) => (a.urgency === "urgent" ? -1 : 1));
+          setMatches(sorted);
+          showToast("✦", "AI found 4 matches near you!");
+          setPage("matches");
+        }, 2200);
+      };
+
+      const nav = (p) => setPage(p);
+
+      return (
+        <div className="app">
+          {/* NAV */}
+          <nav className="nav">
+            <div className="logo" onClick={() => nav("home")}>
+              <div className="logo-icon">♻</div>
+              GiveCycle
+            </div>
+            <div className="nav-links">
+              {["home","register","matches","institutions","transport"].map(p => (
+                <button key={p} className={`nav-btn ${page===p?"active":""}`} onClick={() => nav(p)}>
+                  {p.charAt(0).toUpperCase()+p.slice(1)}
+                </button>
+              ))}
+            </div>
+            <button className="nav-cta" onClick={() => nav("register")}>List an Item</button>
+          </nav>
+
+          {/* HOME */}
+          {page === "home" && (
+            <>
+              <div className="hero">
+                <div>
+                  <div className="hero-tag"><span className="dot"></span> AI-Powered Community Exchange</div>
+                  <h1>Give what you have.<br /><span>Get what you need.</span></h1>
+                  <p>GiveCycle connects neighbors through intelligent matching — reducing waste, building community, and ensuring items find their best use.</p>
+                  <div className="hero-actions">
+                    <button className="btn-primary" onClick={() => nav("register")}>I Have Something to Give</button>
+                    <button className="btn-secondary" onClick={() => nav("register")}>I Need Something</button>
+                  </div>
+                </div>
+                <div className="hero-visual">
+                  <div className="ai-label">AI-matched listings near you</div>
+                  {SAMPLE_MATCHES.map((m, i) => (
+                    <div key={m.id} className="match-card" style={{animationDelay:`${i*0.12}s`}}>
+                      <div className="match-avatar" style={{background:m.bg}}>{m.avatar}</div>
+                      <div className="match-info">
+                        <div className="match-title">{m.item}</div>
+                        <div className="match-sub">{m.name} · {m.distance}</div>
+                      </div>
+                      <span className={`match-badge ${m.isOrg?"badge-org":m.type==="have"?"badge-have":m.urgency==="urgent"?"badge-urgent":"badge-need"}`}>
+                        {m.isOrg?"Organization":m.type==="have"?"Available":m.urgency==="urgent"?"Urgent":"Needed"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* STATS */}
+              <div className="stats">
+                {[["12,400+","Items Exchanged"],["3,200+","Active Members"],["48","Partner Institutions"],["98%","Match Satisfaction"]].map(([n,l]) => (
+                  <div key={l} className="stat-card">
+                    <div className="stat-num">{n}</div>
+                    <div className="stat-label">{l}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* HOW IT WORKS */}
+              <div className="section">
+                <div className="section-label">Process</div>
+                <h2>How GiveCycle Works</h2>
+                <p className="lead">Our AI handles the hard part — matching people by item, location, and urgency so nothing useful goes to waste.</p>
+                <div className="flow-steps">
+                  {[
+                    ["📝","Register","Create your profile as an individual or organization"],
+                    ["📦","List Items","Post what you have or what you need with urgency level"],
+                    ["✦","AI Matches","Our AI connects you with the best nearby match"],
+                    ["🔍","Inspection","Items pass through our quality & safety check point"],
+                    ["🤝","Exchange","Pick up, drop off, or use our partner transport service"],
+                  ].map(([icon,title,desc],i) => (
+                    <div key={i} className="flow-step">
+                      <div className="step-icon">{icon}</div>
+                      <div className="step-title">{title}</div>
+                      <div className="step-desc">{desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* INSPECTION */}
+              <div className="section">
+                <div className="section-label">Quality Assurance</div>
+                <h2>Central Inspection Point</h2>
+                <p className="lead">Every item passes through our inspection hub before reaching its new owner.</p>
+                <div className="inspection-grid">
+                  {[
+                    ["Safety Check","Items are evaluated for safety compliance and hazard assessment before redistribution."],
+                    ["Quality Grading","Each item is graded by condition — excellent, good, or needs repair — and routed accordingly."],
+                    ["Repair Service","Our on-site partner repair service restores items to usable condition before they're passed on."],
+                  ].map(([title,desc],i) => (
+                    <div key={i} className="insp-card">
+                      <div className="insp-num">0{i+1}</div>
+                      <div className="insp-title">{title}</div>
+                      <div className="insp-desc">{desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* REGISTER */}
+          {page === "register" && (
+            <div className="section pt-40">
+              <div className="section-label">Get Started</div>
+              <h2>List an Item</h2>
+              <p className="lead">Tell us what you have or what you need. Our AI will find the best match based on your location and urgency.</p>
+              <div className="register-grid">
+                <div className="form-panel">
+                  <h3>Your Listing</h3>
+                  <div className="type-toggle">
+                    {["individual","organization"].map(t => (
+                      <div key={t} className={`type-btn ${regType===t?"active":""}`} onClick={() => setRegType(t)}>
+                        {t==="individual"?"👤 Individual":"🏢 Organization"}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="form-group">
+                    <label>{regType==="individual"?"Full Name":"Organization Name"}</label>
+                    <input placeholder={regType==="individual"?"Jane Smith":"City Food Bank"} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="you@example.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label>City / Neighborhood</label>
+                    <input placeholder="e.g. Downtown, East Side" value={form.city} onChange={e=>setForm({...form,city:e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label>I want to</label>
+                    <div className="type-toggle">
+                      {[["have","Give Away 📦"],["need","Request 🙏"]].map(([v,l]) => (
+                        <div key={v} className={`type-btn ${listingType===v?"active":""}`} onClick={() => setListingType(v)}>{l}</div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label>Category</label>
+                    <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>
+                      <option value="">Select category...</option>
+                      {CATEGORIES.map(c=><option key={c}>{c}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Item Name</label>
+                    <input placeholder="e.g. Winter Coat Size L, Children's Books" value={form.item} onChange={e=>setForm({...form,item:e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label>Description (optional)</label>
+                    <textarea rows="3" placeholder="Condition, size, quantity, or any relevant details..." value={form.description} onChange={e=>setForm({...form,description:e.target.value})} />
+                  </div>
+                  <div className="form-group">
+                    <label>Urgency Level</label>
+                    <div className="urgency-row">
+                      {[["low","u1","🟢 Low"],["medium","u2","🟡 Medium"],["urgent","u3","🔴 Urgent"]].map(([v,cls,l]) => (
+                        <div key={v} className={`urgency-opt ${cls} ${urgency===v?"active":""}`} onClick={() => setUrgency(v)}>{l}</div>
+                      ))}
+                    </div>
+                  </div>
+                  <button className="submit-btn" onClick={handleSubmit}>Find AI Matches ✦</button>
+                </div>
+
+                <div className="matches-panel">
+                  <h3>✦ AI Matching Engine</h3>
+                  <div className="sub">Matches are sorted by compatibility score, distance, and urgency priority.</div>
+                  {aiSearching && (
+                    <div className="ai-thinking">
+                      <div className="spinner"></div> Scanning listings near you...
+                    </div>
+                  )}
+                  {!aiSearching && matches.length === 0 && (
+                    <div style={{color:"var(--muted)",fontSize:"0.88rem",padding:"20px 0"}}>
+                      Fill in the form and click <strong style={{color:"var(--green)"}}>Find AI Matches</strong> to see results here.
+                    </div>
+                  )}
+                  {matches.map(m => (
+                    <div key={m.id} className="match-row">
+                      <div className="match-row-left">
+                        <div className="mini-avatar" style={{background:m.bg}}>{m.avatar}</div>
+                        <div>
+                          <div className="match-name">{m.name}</div>
+                          <div className="match-meta">{m.item} · {m.distance}</div>
+                        </div>
+                      </div>
+                      <div className="match-score">
+                        <span className="score-pill">{m.score}% match</span>
+                        <span className={`match-badge ${m.urgency==="urgent"?"badge-urgent":m.type==="have"?"badge-have":"badge-need"}`}>
+                          {m.urgency==="urgent"?"Urgent":m.type==="have"?"Available":"Needed"}
+                        </span>
+                      </div>
+                      <button className="connect-btn" onClick={() => setModal(m)}>Connect</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MATCHES */}
+          {page === "matches" && (
+            <div className="section pt-40">
+              <div className="section-label">Your Matches</div>
+              <h2>AI-Curated Connections</h2>
+              <p className="lead">Sorted by urgency first, then compatibility score and proximity to you.</p>
+              <div className="matches-panel">
+                <h3>✦ 4 Matches Found Near You</h3>
+                <div className="sub">Click Connect to get contact details and arrange the exchange.</div>
+                {SAMPLE_MATCHES.map(m => (
+                  <div key={m.id} className="match-row">
+                    <div className="match-row-left">
+                      <div className="mini-avatar" style={{background:m.bg}}>{m.avatar}</div>
+                      <div>
+                        <div className="match-name">
+                          {m.name}
+                          {m.isOrg && <span className="match-badge badge-org" style={{marginLeft:6,fontSize:"0.7rem"}}>Org</span>}
+                        </div>
+                        <div className="match-meta">{m.item} · {m.distance}</div>
+                      </div>
+                    </div>
+                    <div className="match-score">
+                      <span className="score-pill">{m.score}% match</span>
+                      <span className={`match-badge ${m.urgency==="urgent"?"badge-urgent":m.urgency==="high"?"badge-need":"badge-have"}`}>
+                        {m.urgency==="urgent"?"🔴 Urgent":m.urgency==="high"?"🟡 High":"🟢 Low"}
+                      </span>
+                    </div>
+                    <button className="connect-btn" onClick={() => setModal(m)}>Connect</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* INSTITUTIONS */}
+          {page === "institutions" && (
+            <div className="section pt-40">
+              <div className="section-label">Partner Network</div>
+              <h2>Social Institutions</h2>
+              <p className="lead">Donate directly to vetted local organizations. Click any card to view contact details and accepted items.</p>
+              <div className="inst-grid">
+                {INSTITUTIONS.map((inst,i) => (
+                  <div key={i} className="inst-card">
+                    <div className="inst-icon">{inst.icon}</div>
+                    <div className="inst-name">{inst.name}</div>
+                    <div className="inst-type">{inst.type}</div>
+                    <div className="inst-meta">
+                      <span>📍 {inst.address}</span>
+                      <span>🕐 {inst.hours}</span>
+                      <span style={{color:"var(--green)",fontSize:"0.75rem"}}>Accepts: {inst.accepts}</span>
+                    </div>
+                    <button className="inst-btn" onClick={() => setModal({isInst:true,...inst})}>View Details &amp; Contact</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TRANSPORT */}
+          {page === "transport" && (
+            <div className="section pt-40">
+              <div className="section-label">Logistics Partner</div>
+              <h2>Transport Service</h2>
+              <p className="lead">Can't deliver yourself? Our partner logistics company handles pickup and drop-off for you.</p>
+              <div className="transport-section">
+                <div className="transport-text">
+                  <h3>🚛 Partner Delivery Network</h3>
+                  <p>We've partnered with a certified transport company to ensure items reach their destination safely — whether that's an individual recipient, a social institution, or our central inspection point.</p>
+                  <div className="transport-features">
+                    {[
+                      "Same-day and next-day pickup slots available",
+                      "Items transported to Central Inspection Point first",
+                      "Repaired items returned and re-delivered",
+                      "Accessible service for people with mobility needs",
+                      "Live tracking via our app",
+                      "Subsidized rates for urgent & charitable cases",
+                    ].map((f,i) => <div key={i} className="t-feat">{f}</div>)}
+                  </div>
+                  <div style={{marginTop:24}}>
+                    <button className="btn-primary" onClick={() => showToast("🚛","Transport request submitted! A driver will contact you within 2 hours.")}>
+                      Request Pickup
+                    </button>
+                  </div>
+                </div>
+                <div className="transport-visual">
+                  <div className="truck-emoji">🚛</div>
+                  <div className="transport-status">Available Now</div>
+                  <div style={{fontSize:"0.75rem",color:"var(--muted)",textAlign:"center",marginTop:8,padding:"0 16px"}}>
+                    Central Inspection Point<br />2.3 km from you
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-32">
+                <div className="section-label">Inspection Center</div>
+                <h2>What Happens at the Hub</h2>
+                <p className="lead">All transported items pass through our central hub for inspection, grading, and if needed, repair.</p>
+                <div className="inspection-grid">
+                  {[
+                    ["Receive & Log","Items arrive and are logged into the system with photos and condition notes."],
+                    ["Inspect & Grade","Staff assess safety and quality. Items are graded: Pass, Needs Repair, or Discard."],
+                    ["Repair & Dispatch","Partner repair service fixes eligible items. Restored items are dispatched to recipients."],
+                  ].map(([title,desc],i) => (
+                    <div key={i} className="insp-card">
+                      <div className="insp-num">0{i+1}</div>
+                      <div className="insp-title">{title}</div>
+                      <div className="insp-desc">{desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* FOOTER */}
+          <footer>
+            <div className="footer-brand">
+              <div className="logo" onClick={() => nav("home")}><div className="logo-icon">♻</div>GiveCycle</div>
+              <p>Reducing waste, building community. AI-powered item exchange for a more sustainable and equitable world.</p>
+            </div>
+            <div>
+              <h4>Platform</h4>
+              <ul>
+                {["How It Works","List an Item","Find Matches","Institutions","Transport"].map(l => <li key={l}>{l}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h4>For Organizations</h4>
+              <ul>
+                {["Register as Org","Partner Program","Bulk Donations","Impact Reports"].map(l => <li key={l}>{l}</li>)}
+              </ul>
+            </div>
+          </footer>
+          <div className="footer-bottom">
+            <span>© 2025 GiveCycle. All rights reserved.</span>
+            <span>Privacy · Terms · Accessibility</span>
+          </div>
+
+          {/* MODAL */}
+          {modal && (
+            <div className="modal-overlay" onClick={() => setModal(null)}>
+              <div className="modal" onClick={e => e.stopPropagation()}>
+                <button className="modal-close" onClick={() => setModal(null)}>✕</button>
+                {modal.isInst ? (
+                  <>
+                    <div style={{fontSize:36,marginBottom:10}}>{modal.icon}</div>
+                    <h3>{modal.name}</h3>
+                    <p>{modal.type} · Accepts: {modal.accepts}</p>
+                    <div className="contact-info">
+                      {[["Address",modal.address],["Phone",modal.phone],["Hours",modal.hours],["Accepts",modal.accepts]].map(([k,v]) => (
+                        <div key={k} className="contact-row"><span>{k}</span><span>{v}</span></div>
+                      ))}
+                    </div>
+                    <button className="submit-btn" onClick={() => { showToast("📦",`Donation request sent to ${modal.name}`); setModal(null); }}>Arrange Donation</button>
+                  </>
+                ) : (
+                  <>
+                    <div style={{fontSize:36,marginBottom:10}}>{modal.avatar}</div>
+                    <h3>Connect with {modal.name}</h3>
+                    <p>This is a {modal.score}% match for <strong>{modal.item}</strong>, located {modal.distance} from you.</p>
+                    <div className="contact-info">
+                      {[["Item",modal.item],["Distance",modal.distance],["Status",modal.type==="have"?"Available to give":"Requesting"],["Urgency",modal.urgency]].map(([k,v]) => (
+                        <div key={k} className="contact-row"><span>{k}</span><span style={{textTransform:"capitalize"}}>{v}</span></div>
+                      ))}
+                    </div>
+                    <div className="modal-actions">
+                      <button className="submit-btn" onClick={() => { showToast("💬",`Message sent to ${modal.name}!`); setModal(null); }}>Send Message</button>
+                      <button className="submit-btn-alt" onClick={() => { showToast("🚛","Transport pickup requested!"); setModal(null); }}>Request Transport</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TOAST */}
+          {toast && (
+            <div className="toast">
+              <div className="toast-icon">{toast.icon}</div>
+              <div className="toast-text">{toast.text}</div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
